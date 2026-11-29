@@ -1,0 +1,8 @@
+# Dit a dbt ou se trouve l'entrepot DuckDB (le fichier cree par load_raw.py)
+readmissions:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: ../warehouse.duckdb
+      schema: main

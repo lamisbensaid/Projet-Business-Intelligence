@@ -1,0 +1,42 @@
+version: 2
+
+# Les TESTS dbt : lances avec "dbt test"
+models:
+  - name: fact_hospitalisation
+    columns:
+      - name: encounter_id
+        tests: [not_null, unique]
+      - name: readmis_30j
+        tests:
+          - accepted_values:
+              values: [0, 1]
+      - name: patient_profile_key
+        tests:
+          - relationships:
+              to: ref('dim_patient_profile')
+              field: patient_profile_key
+      - name: admission_type_id
+        tests:
+          - relationships:
+              to: ref('dim_admission_type')
+              field: admission_type_id
+      - name: discharge_disposition_id
+        tests:
+          - relationships:
+              to: ref('dim_discharge')
+              field: discharge_disposition_id
+      - name: diag_group
+        tests:
+          - relationships:
+              to: ref('dim_diagnosis')
+              field: diag_group
+      - name: treatment_key
+        tests:
+          - relationships:
+              to: ref('dim_treatment')
+              field: treatment_key
+      - name: lab_key
+        tests:
+          - relationships:
+              to: ref('dim_lab')
+              field: lab_key

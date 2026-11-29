@@ -1,0 +1,5 @@
+data/diabetic_data.csv
+warehouse.duckdb
+dbt_readmissions/target/
+dbt_readmissions/logs/
+__pycache__/

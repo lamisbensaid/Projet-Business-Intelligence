@@ -1,0 +1,13 @@
+name: readmissions
+version: "1.0.0"
+config-version: 2
+profile: readmissions
+
+model-paths: ["models"]
+
+models:
+  readmissions:
+    staging:
+      +materialized: view     # couche "cleaned"
+    marts:
+      +materialized: table    # couche "business ready" (schema en etoile)
