@@ -33,7 +33,49 @@ Lien : https://archive.ics.uci.edu/dataset/296/diabetes-130-us-hospitals-for-yea
 - aucune date réelle dans le jeu de données : pas de dimension temps classique ;
 - codes numériques (type d'admission, type de sortie) à décoder avec `IDS_mapping.csv`.
 
-**Décisions prises :** [À compléter : colonnes écartées, traitement des valeurs manquantes, traitement des patients multiples…]
+### Analyse exploratoire et qualité des données
+
+Une analyse exploratoire (EDA) a été réalisée avec Python, Pandas, NumPy, Matplotlib et Seaborn dans un environnement Jupyter Notebook.
+
+#### Résultats de l'analyse
+
+| Indicateur | Résultat |
+|---|---:|
+| Nombre d'hospitalisations | 101 766 |
+| Nombre de patients distincts | 71 518 |
+| Nombre de variables | 50 |
+| Doublons de lignes | 0 |
+| Hospitalisations éligibles | 99 343 |
+| Réadmissions précoces éligibles | 11 314 |
+| Taux de réadmission précoce | 11,39 % |
+| Durée moyenne de séjour | 4,40 jours |
+
+#### Qualité des données
+
+L'analyse a identifié plusieurs variables présentant des valeurs manquantes, notamment :
+
+- `weight` : 96,86 %.
+- `medical_specialty` : 49,08 %.
+- `payer_code` : 39,56 %.
+- `race` : 2,23 %.
+
+Ces résultats permettent de justifier les recommandations de nettoyage et de transformation des données.
+
+#### Définition des KPI
+
+- Taux de réadmission précoce : nombre de réadmissions à moins de 30 jours parmi les hospitalisations éligibles, divisé par le nombre d'hospitalisations éligibles, multiplié par 100.
+- Durée moyenne de séjour : somme des durées de séjour divisée par le nombre d'hospitalisations.
+- Nombre d'hospitalisations : nombre de lignes de la table de faits.
+
+Les KPI ont été calculés avec Python à partir des données transformées par dbt. Ils serviront de référence pour la validation du tableau de bord Power BI.
+
+#### Livrables
+
+- [Notebook d'analyse exploratoire](notebooks/analyse_exploratoire.ipynb)
+- [Rapport d'étude de l'existant](docs/Etude_existant.docx)
+- [Résultats des KPI](docs/validation_kpi.csv)
+- [Visualisations statistiques](docs/visualisations/)
+
 
 ## 3. Architecture technique
 
