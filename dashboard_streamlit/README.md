@@ -1,4 +1,4 @@
-# Dashboard Streamlit — bonus
+# Dashboard Streamlit 
 
 Application web complémentaire au tableau de bord Power BI. Elle exploite les tables décisionnelles exportées par le pipeline DuckDB/dbt dans `dashboard/export/`, sans modifier les données ni le pipeline.
 
