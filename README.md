@@ -215,7 +215,7 @@ L'exécution locale de Streamlit a permis de retrouver les indicateurs de réfé
 
 ![Validation des KPI](./docs/validation_kpi.webp)
 
-![Exemple de filtrage par sexe](./docs/filtre_sexe.webp)
+![Exemple de filtrage par sexe](docs/filtre_sexe.png)
 
 ## 8. Organisation du dépôt
 
@@ -256,7 +256,7 @@ Projet-Business-Intelligence/
     ├── visualisations/
     ├── dashboard_principal.webp
     ├── validation_kpi.webp
-    └── filtre_sexe.webp
+    └── filtre_sexe.png
 ```
 
 Le fichier source `data/diabetic_data.csv` et l'entrepôt généré `warehouse.duckdb` sont exclus du versionnement par `.gitignore`.
