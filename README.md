@@ -4,7 +4,7 @@
 Module : Langages de programmation évolués – BI  
 Année universitaire : 2026–2027  
 Enseignante : Sirine BERRBIBE  
-Équipe : Lamis Ben Said, Sara Bejaoui, Houwayda Bejaoui et Emna turki
+Équipe :  Lamis Ben Said, Sara Bejaoui, Houwayda Bejaoui et Emna Turki
 
 ## 1. Contexte et objectifs
 
@@ -55,7 +55,7 @@ Les valeurs représentées par `?` sont considérées comme manquantes. Les vari
 | Réadmission à moins de 30 jours (`<30`) | 11 357 | 11,16 % |
 | **Total** | **101 766** | **100 %** |
 
-![Distribution des réadmissions](docs/visualisations/readmissions.png)
+![Distribution des réadmissions](./docs/visualisations/readmissions.png)
 
 Les analyses exploratoires par âge utilisent le taux brut. Les tableaux de bord utilisent un taux tenant compte des critères d'éligibilité définis dans le pipeline.
 
@@ -63,7 +63,9 @@ Les analyses exploratoires par âge utilisent le taux brut. Les tableaux de bord
 
 ## 3. Architecture de la solution BI
 
-![Architecture de la solution ELT](architecture.png)
+![Architecture de la solution ELT](./architecture.png)
+
+Le schéma d'architecture présente la chaîne de traitement initiale jusqu'à Power BI. Streamlit exploite les mêmes exports décisionnels.
 
 La solution repose sur une architecture **ELT (Extract, Load, Transform)** : les données brutes sont chargées dans DuckDB avant d'être transformées par dbt. Les tables décisionnelles sont ensuite exportées au format CSV pour alimenter les deux interfaces de restitution.
 
@@ -116,13 +118,13 @@ Les transformations sont exécutées dans DuckDB à l'aide de dbt. Le projet com
 
 Le fichier [`schema.yml`](dbt_readmissions/models/marts/schema.yml) définit les tests dbt portant sur l'unicité et la non-nullité de l'identifiant d'hospitalisation, les valeurs autorisées de l'indicateur de réadmission et l'intégrité référentielle des relations déclarées.
 
-Les contrôles sur les huit CSV exportés portent sur les doublons, les valeurs manquantes et la correspondance des clés entre les faits et les dimensions.
+Les contrôles sur les huit CSV exportés portent sur les doublons, les valeurs manquantes et la correspondance des clés entre les faits et les dimensions. La validation du modèle à partir des CSV et l'exécution des tests dbt constituent deux contrôles distincts.
 
 Le script [`export_for_powerbi.py`](export_for_powerbi.py) exporte les huit tables dans [`dashboard/export/`](dashboard/export/). Ces tables constituent la source commune de Power BI et de Streamlit.
 
 ## 5. Modélisation dimensionnelle
 
-![Schéma en étoile des hospitalisations](schema_etoile.png)
+![Schéma en étoile des hospitalisations](./schema_etoile.png)
 
 Le modèle dimensionnel adopte un schéma en étoile composé d'une table de faits centrale et de sept dimensions. Le grain retenu est une hospitalisation, identifiée par `encounter_id`.
 
@@ -176,7 +178,7 @@ Le taux brut (11,16 %) est calculé sur toutes les hospitalisations. Le taux dé
 
 ## 7. Restitution décisionnelle
 
-Power BI et Streamlit constituent deux interfaces complémentaires reposant sur les mêmes tables décisionnelles et les mêmes définitions des indicateurs.
+Power BI et Streamlit constituent deux interfaces complémentaires reposant sur les mêmes tables décisionnelles. Les définitions des indicateurs de référence sont présentées à la section 6.
 
 ### 7.1. Tableau de bord Power BI
 
@@ -188,7 +190,7 @@ Le tableau de bord Power BI s'appuie sur le modèle en étoile et des mesures DA
 
 L'application Streamlit permet d'explorer les hospitalisations et les profils associés à la réadmission précoce. Elle utilise Pandas pour le traitement des tables exportées et Plotly pour les visualisations interactives.
 
-![Interface de l'application Streamlit](docs/captures_streamlit/dashboard_principal.webp)
+![Interface de l'application Streamlit](./docs/dashboard_principal.webp)
 
 Les fonctionnalités comprennent le filtrage par sexe, âge, diagnostic, type d'admission et traitement par insuline, l'analyse du parcours de soins, la comparaison des indicateurs globaux et filtrés et l'exportation des résultats agrégés au format CSV.
 
@@ -209,9 +211,9 @@ L'exécution locale de Streamlit a permis de retrouver les indicateurs de réfé
 | Durée moyenne de séjour | 4,40 jours | 4,48 jours |
 | Patients distincts | 71 518 | 38 026 |
 
-![Validation des KPI](docs/captures_streamlit/validation_kpi.webp)
+![Validation des KPI](./docs/validation_kpi.webp)
 
-![Exemple de filtrage par sexe](docs/captures_streamlit/filtre_sexe.webp)
+![Exemple de filtrage par sexe](./docs/filtre_sexe.webp)
 
 ## 8. Organisation du dépôt
 
@@ -251,7 +253,9 @@ Projet-Business-Intelligence/
     ├── Etude_existant.docx
     ├── validation_kpi.csv
     ├── visualisations/
-    └── captures_streamlit/
+    ├── dashboard_principal.webp
+    ├── validation_kpi.webp
+    └── filtre_sexe.webp
 ```
 
 Le fichier source `data/diabetic_data.csv` et l'entrepôt généré `warehouse.duckdb` sont exclus du versionnement par `.gitignore`.
@@ -290,7 +294,7 @@ python -m jupyter notebook notebooks/analyse_exploratoire.ipynb
 
 ### 9.4. Tableau de bord Power BI
 
-Ouvrir `Dashboard_Readmissions_Diabete.pbix` avec Power BI Desktop. Les chemins des sources CSV utilisés lors de l'actualisation sont configurés dans Power Query et correspondent au dossier `dashboard/export/` de l'installation locale.
+Ouvrir `Dashboard_Readmissions_Diabete.pbix` avec Power BI Desktop. Lors d'une actualisation sur un autre ordinateur, les chemins des sources CSV dans Power Query doivent correspondre au dossier local `dashboard/export/`.
 
 ### 9.5. Application Streamlit
 
