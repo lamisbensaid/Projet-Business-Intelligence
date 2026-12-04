@@ -1,204 +1,557 @@
-# Analyse des réadmissions hospitalières (patients diabétiques) : solution Business Intelligence
+# Analyse décisionnelle des réadmissions hospitalières des patients diabétiques
 
-Projet du cours **Langages de programmation évolués – BI** (ISGB, année universitaire 2026–2027)
-Enseignante : Sirine BERRBIBE
-
-**Équipe :** [Nom 1], [Nom 2], [Nom 3], [Nom 4]
-
----
+Projet de Business Intelligence — Langages de programmation évolués – BI  
+Institut Supérieur de Gestion de Bizerte (ISGB)  
+Année universitaire 2026–2027  
+Enseignante : Sirine BERRBIBE  
+Équipe : Emna Turki, Sara Bejaoui, Lamis Ben Said et Houwayda Bejaoui
 
 ## 1. Contexte et problématique
 
-Une réadmission à l'hôpital dans les 30 jours suivant la sortie est un indicateur de qualité des soins et un coût important pour les établissements. Les patients diabétiques sont particulièrement concernés.
+Les réadmissions hospitalières précoces constituent un enjeu pour la qualité de la prise en charge et la gestion des ressources hospitalières.
 
-**Problématique :** comment concevoir une solution BI qui permette d'identifier les profils de patients les plus exposés à une réadmission à moins de 30 jours, afin d'aider à la décision ?
+Ce projet propose une solution décisionnelle permettant d'analyser les réadmissions des patients diabétiques selon leurs caractéristiques démographiques et cliniques.
 
-**Objectifs :**
-- construire un pipeline de données complet (source → entrepôt → tableau de bord) ;
-- modéliser un entrepôt de données en schéma en étoile ;
-- fournir un tableau de bord interactif avec des KPI de réadmission.
+**Problématique :** Comment exploiter les données hospitalières pour identifier les profils associés à un taux élevé de réadmission à moins de 30 jours et faciliter la prise de décision ?
 
-## 2. Étude de l'existant
+Le projet couvre la préparation des données, la construction d'un entrepôt dimensionnel, la validation des indicateurs et leur restitution dans des tableaux de bord interactifs.
 
-**Source de données :** *Diabetes 130-US hospitals for years 1999–2008* (UCI Machine Learning Repository)
-Lien : https://archive.ics.uci.edu/dataset/296/diabetes-130-us-hospitals-for-years-1999-2008
+## 2. Étude de l'existant et analyse exploratoire
 
-- Environ 100 000 hospitalisations dans 130 hôpitaux américains (1999–2008).
-- Chaque ligne correspond à une hospitalisation : informations sur le patient, l'admission, le séjour, les diagnostics, les analyses, les traitements et la variable `readmitted` (`<30`, `>30`, `NO`).
+### 2.1. Source des données
 
-**Problèmes de qualité identifiés :**
-- valeurs manquantes codées par `?` (poids très largement manquant, ainsi que le payeur et la spécialité médicale) ;
-- un même patient peut apparaître dans plusieurs hospitalisations ;
-- certains types de sortie (décès, hospice) ne peuvent pas donner lieu à une réadmission ;
-- aucune date réelle dans le jeu de données : pas de dimension temps classique ;
-- codes numériques (type d'admission, type de sortie) à décoder avec `IDS_mapping.csv`.
+Le jeu de données utilisé est [Diabetes 130-US Hospitals for Years 1999–2008](https://archive.ics.uci.edu/dataset/296/diabetes-130-us-hospitals-for-years-1999-2008), disponible sur UCI Machine Learning Repository.
 
-### Analyse exploratoire et qualité des données
-
-Une analyse exploratoire (EDA) a été réalisée avec Python, Pandas, NumPy, Matplotlib et Seaborn dans un environnement Jupyter Notebook.
-
-#### Résultats de l'analyse
-
-| Indicateur | Résultat |
+| Caractéristique | Valeur |
 |---|---:|
 | Nombre d'hospitalisations | 101 766 |
 | Nombre de patients distincts | 71 518 |
 | Nombre de variables | 50 |
-| Doublons de lignes | 0 |
-| Hospitalisations éligibles | 99 343 |
-| Réadmissions précoces éligibles | 11 314 |
-| Taux de réadmission précoce | 11,39 % |
-| Durée moyenne de séjour | 4,40 jours |
+| Nombre d'hôpitaux | 130 |
+| Période | 1999–2008 |
 
-#### Qualité des données
+Une ligne représente une hospitalisation. Un même patient peut apparaître plusieurs fois.
 
-L'analyse a identifié plusieurs variables présentant des valeurs manquantes, notamment :
+Les données proviennent de deux fichiers :
 
-- `weight` : 96,86 %.
-- `medical_specialty` : 49,08 %.
-- `payer_code` : 39,56 %.
-- `race` : 2,23 %.
+- `diabetic_data.csv` : informations démographiques, administratives et cliniques.
+- `IDS_mapping.csv` : correspondance des codes d'admission, de sortie et de provenance.
 
-Ces résultats permettent de justifier les recommandations de nettoyage et de transformation des données.
+### 2.2. Analyse exploratoire
 
-#### Définition des KPI
+L'analyse exploratoire a été réalisée dans Jupyter Notebook avec Python, Pandas, NumPy, Matplotlib et Seaborn.
 
-- Taux de réadmission précoce : nombre de réadmissions à moins de 30 jours parmi les hospitalisations éligibles, divisé par le nombre d'hospitalisations éligibles, multiplié par 100.
-- Durée moyenne de séjour : somme des durées de séjour divisée par le nombre d'hospitalisations.
-- Nombre d'hospitalisations : nombre de lignes de la table de faits.
+Elle porte sur :
 
-Les KPI ont été calculés avec Python à partir des données transformées par dbt. Ils serviront de référence pour la validation du tableau de bord Power BI.
+- La compréhension de la structure des données.
+- L'identification des valeurs manquantes.
+- La distribution des réadmissions.
+- L'analyse selon les groupes d'âge.
+- L'analyse de la durée d'hospitalisation.
+- La définition et la validation des KPI.
 
-#### Livrables
+### 2.3. Qualité des données
 
-- [Notebook d'analyse exploratoire](notebooks/analyse_exploratoire.ipynb)
-- [Rapport d'étude de l'existant](docs/Etude_existant.docx)
-- [Résultats des KPI](docs/validation_kpi.csv)
+| Variable | Valeurs manquantes |
+|---|---:|
+| weight | 96,86 % |
+| medical_specialty | 49,08 % |
+| payer_code | 39,56 % |
+| race | 2,23 % |
+
+Les valeurs représentées par le symbole `?` sont considérées comme manquantes.
+
+Les variables `weight` et `payer_code` ne sont pas retenues dans le modèle décisionnel. Les valeurs manquantes de la race et de la spécialité médicale sont regroupées sous la modalité `Inconnu` dans la couche de transformation.
+
+### 2.4. Distribution des réadmissions
+
+| Statut | Hospitalisations | Pourcentage |
+|---|---:|---:|
+| Aucune réadmission enregistrée | 54 864 | 53,91 % |
+| Réadmission après 30 jours | 35 545 | 34,93 % |
+| Réadmission à moins de 30 jours | 11 357 | 11,16 % |
+| Total | 101 766 | 100 % |
+
+![Distribution des réadmissions](docs/visualisations/readmissions.png)
+
+Les analyses par âge effectuées sur les données brutes utilisent le taux brut, avant application des critères d'éligibilité.
+
+### 2.5. Livrables de l'analyse exploratoire
+
+- [Notebook Python](notebooks/analyse_exploratoire.ipynb)
+- [Étude de l'existant](docs/Etude_existant.docx)
+- [Validation des KPI](docs/validation_kpi.csv)
 - [Visualisations statistiques](docs/visualisations/)
 
+## 3. Architecture de la solution
 
-## 3. Architecture technique
+![Architecture ELT](architecture.png)
 
-![Schéma d'architecture](docs/architecture.png)
+La solution repose sur une architecture ELT (Extract, Load, Transform).
 
+Contrairement à une approche ETL classique, les données brutes sont chargées dans l'entrepôt avant leur transformation.
+
+### Les différentes couches
+
+| Couche | Description |
+|---|---|
+| RAW | Chargement des données brutes dans DuckDB |
+| CLEANED | Nettoyage, typage et transformation avec dbt |
+| BUSINESS READY | Construction de la table de faits et des dimensions |
+| Export | Exportation des tables décisionnelles au format CSV |
+| Restitution | Visualisation avec Power BI et Streamlit |
+
+Le flux de traitement est organisé comme suit :
+
+```text
+Dataset UCI
+    |
+    v
+Python - Extraction et chargement
+    |
+    v
+DuckDB - Data Warehouse
+    |
+    v
+dbt - Nettoyage et transformations SQL
+    |
+    v
+Modèle dimensionnel en étoile
+    |
+    v
+Exportation CSV
+    |
+    +-------------------+
+    |                   |
+    v                   v
+Power BI            Streamlit
 ```
-CSV (UCI) → Python → DuckDB [ raw → cleaned → business ready ] → Power BI
-                                    ↑
-                          dbt (transformations + tests)
-```
 
-Approche **ELT** : les données brutes sont d'abord chargées, puis transformées dans l'entrepôt.
-
-| Couche | Contenu | Outil |
-|---|---|---|
-| `raw` | données brutes, copiées telles quelles | Python + DuckDB |
-| `cleaned` | données nettoyées et typées (`stg_encounters`) | dbt |
-| `business ready` | schéma en étoile (faits + dimensions) | dbt |
-| Restitution | tableau de bord | Power BI |
+Le projet dbt comporte neuf modèles : une vue de staging et huit tables décisionnelles.
 
 ## 4. Technologies utilisées
 
-| Besoin | Technologie |
+| Technologie | Utilisation |
 |---|---|
-| Chargement des données | Python |
-| Entrepôt de données | DuckDB |
-| Transformations SQL et tests | dbt |
-| Visualisation | Power BI Desktop |
-| Schémas | draw.io |
-| Versionnement et documentation | Git / GitHub, VS Code |
-
-**Perspectives (non implémentées) :** Apache Airflow pour l'orchestration, dlt pour l'ingestion.
+| Python | Chargement, analyse et exportation des données |
+| Pandas | Manipulation et analyse des données |
+| NumPy | Calculs numériques |
+| Matplotlib | Visualisations statistiques |
+| Seaborn | Analyse graphique |
+| Jupyter Notebook | Analyse exploratoire |
+| DuckDB | Entrepôt de données analytique local |
+| dbt | Transformation SQL, modélisation et tests |
+| SQL | Nettoyage, transformation et construction des tables |
+| Power BI | Tableau de bord décisionnel |
+| DAX | Calcul des mesures et des KPI |
+| Streamlit | Application web interactive complémentaire |
+| Plotly | Graphiques interactifs |
+| Git et GitHub | Gestion des versions et collaboration |
 
 ## 5. Modélisation dimensionnelle
 
-![Schéma en étoile](docs/schema_etoile.png)
+![Schéma en étoile](schema_etoile.png)
 
-**Grain de la table de faits :** une ligne = une hospitalisation.
+Les données nettoyées sont organisées selon un schéma en étoile composé d'une table de faits centrale et de sept dimensions.
 
-**Table de faits `fact_hospitalisation` :**
-- mesures : durée de séjour, nombre d'analyses, de procédures, de médicaments, de diagnostics, visites antérieures (ambulatoires, urgences, hospitalisations), `readmis_30j` (0/1), `eligible_readmission` ;
-- clés vers les dimensions.
+Cette organisation facilite les agrégations, les analyses multidimensionnelles et le filtrage des indicateurs.
 
-**Dimensions :**
+### 5.1. Table de faits
 
-| Dimension | Contenu |
-|---|---|
-| `dim_patient_profile` | race, sexe, tranche d'âge |
-| `dim_admission_type` | type d'admission |
-| `dim_discharge` | type de sortie |
-| `dim_diagnosis` | groupe de diagnostic (ICD-9 regroupé) |
-| `dim_specialty` | spécialité médicale |
-| `dim_treatment` | metformine, insuline, changement de traitement, traitement antidiabétique |
-| `dim_lab` | résultat HbA1c, glucose sérique |
+La table `fact_hospitalisation` contient 101 766 lignes et 20 colonnes.
+
+Le grain de la table correspond à une hospitalisation.
+
+**Clé primaire logique :**
+
+- `encounter_id`
+
+**Clés étrangères :**
+
+- `patient_profile_key`
+- `admission_type_id`
+- `discharge_disposition_id`
+- `diag_group`
+- `medical_specialty`
+- `treatment_key`
+- `lab_key`
+
+**Mesures :**
+
+- Durée d'hospitalisation.
+- Nombre d'analyses biologiques.
+- Nombre de procédures.
+- Nombre de médicaments.
+- Nombre de consultations ambulatoires.
+- Nombre de passages aux urgences.
+- Nombre d'hospitalisations antérieures.
+- Nombre de diagnostics.
+
+**Indicateurs :**
+
+- `readmis_30j` : indicateur binaire de réadmission précoce.
+- `eligible_readmission` : indicateur d'éligibilité à la réadmission.
+
+Les champs `patient_nbr` et `admission_source_id` sont également conservés dans la table de faits.
+
+### 5.2. Tables de dimensions
+
+| Dimension | Clé | Description | Lignes |
+|---|---|---|---:|
+| dim_patient_profile | patient_profile_key | Race, sexe et groupe d'âge | 119 |
+| dim_admission_type | admission_type_id | Type d'admission | 8 |
+| dim_discharge | discharge_disposition_id | Type de sortie | 26 |
+| dim_diagnosis | diag_group | Groupe de diagnostic CIM-9 | 10 |
+| dim_specialty | medical_specialty | Spécialité médicale | 73 |
+| dim_treatment | treatment_key | Traitements et médicaments | 20 |
+| dim_lab | lab_key | Résultats biologiques | 16 |
+
+Chaque dimension est reliée à la table de faits par une relation de type 1 vers N.
+
+Les clés `patient_profile_key`, `treatment_key` et `lab_key` sont des clés de substitution générées par hachage MD5 des attributs correspondants.
 
 ## 6. Structure du dépôt
 
-```
-projet-readmissions/
-├── README.md
-├── load_raw.py               # chargement des données brutes
-├── export_for_powerbi.py     # export des tables pour Power BI
-├── pipeline.py               # version tout-en-Python (plan B)
-├── data/                     # diabetic_data.csv, IDS_mapping.csv
-├── dbt_readmissions/         # projet dbt (staging, marts, tests)
-├── dashboard/                # fichier .pbix, captures, export CSV
-└── docs/                     # schémas, étude de l'existant
+```text
+Projet-Business-Intelligence/
+|
+|-- README.md
+|-- README_section5.md
+|-- architecture.png
+|-- schema_etoile.png
+|-- Dashboard_Readmissions_Diabete.pbix
+|-- load_raw.py
+|-- export_for_powerbi.py
+|
+|-- data/
+|   |-- IDS_mapping.csv
+|
+|-- dbt_readmissions/
+|   |-- dbt_project.yml
+|   |-- profiles.yml
+|   |-- models/
+|       |-- staging/
+|       |   |-- sources.yml
+|       |   |-- stg_encounters.sql
+|       |-- marts/
+|           |-- fact_hospitalisation.sql
+|           |-- dim_patient_profile.sql
+|           |-- dim_admission_type.sql
+|           |-- dim_discharge.sql
+|           |-- dim_diagnosis.sql
+|           |-- dim_specialty.sql
+|           |-- dim_treatment.sql
+|           |-- dim_lab.sql
+|           |-- schema.yml
+|
+|-- notebooks/
+|   |-- analyse_exploratoire.ipynb
+|
+|-- dashboard/
+|   |-- export/
+|       |-- fact_hospitalisation.csv
+|       |-- dim_patient_profile.csv
+|       |-- dim_admission_type.csv
+|       |-- dim_discharge.csv
+|       |-- dim_diagnosis.csv
+|       |-- dim_specialty.csv
+|       |-- dim_treatment.csv
+|       |-- dim_lab.csv
+|
+|-- dashboard_streamlit/
+|   |-- app.py
+|   |-- data_utils.py
+|   |-- requirements.txt
+|   |-- README.md
+|
+|-- docs/
+    |-- Etude_existant.docx
+    |-- validation_kpi.csv
+    |-- visualisations/
+    |-- captures_streamlit/
 ```
 
-## 7. Installation et exécution
+Les fichiers `data/diabetic_data.csv` et `warehouse.duckdb` sont exclus du versionnement par `.gitignore`.
 
-**Prérequis :** Python 3, VS Code, Power BI Desktop (Windows).
+Le premier correspond à la source UCI et le second est généré par le pipeline.
+
+## 7. Pipeline ELT
+
+### 7.1. Extraction et chargement
+
+Le script `load_raw.py` assure le chargement du fichier CSV dans DuckDB.
+
+Les données sont stockées dans la table `raw_diabetic_data` sans transformation métier initiale.
+
+### 7.2. Transformation
+
+Le modèle `stg_encounters.sql` assure :
+
+- Le traitement des valeurs manquantes.
+- La conversion des types de données.
+- Le regroupement des diagnostics médicaux.
+- La construction des clés de substitution.
+- La création des indicateurs de réadmission.
+- La préparation des données pour le modèle dimensionnel.
+
+L'indicateur `readmis_30j` vaut 1 lorsque la variable `readmitted` est égale à `<30`, et 0 dans les autres cas.
+
+L'indicateur `eligible_readmission` vaut 0 pour les codes de sortie 11, 13, 14, 19, 20 et 21, correspondant aux décès et aux sorties vers des structures de soins palliatifs, et 1 dans les autres cas.
+
+### 7.3. Construction des Data Marts
+
+Les modèles SQL du dossier `models/marts/` construisent la table de faits et les sept dimensions nécessaires à l'analyse décisionnelle.
+
+Les données sont ainsi organisées sous une forme adaptée aux agrégations et aux analyses multidimensionnelles.
+
+### 7.4. Contrôle de qualité
+
+Les tests dbt sont définis dans le fichier `schema.yml`.
+
+La version corrigée prévoit dix tests :
+
+- Unicité de `encounter_id`.
+- Absence de valeur nulle pour `encounter_id`.
+- Validation des valeurs autorisées pour `readmis_30j`.
+- Sept tests d'intégrité référentielle entre les faits et les dimensions.
+
+Les contrôles réalisés sur les huit fichiers CSV exportés confirment :
+
+- L'absence de doublons dans les identifiants d'hospitalisation.
+- L'absence de valeurs manquantes dans la table de faits exportée.
+- L'unicité des clés des dimensions.
+- L'absence de clés étrangères sans correspondance.
+
+Ces contrôles sur les CSV sont distincts de l'exécution des tests dbt.
+
+### 7.5. Exportation
+
+Le script `export_for_powerbi.py` exporte les huit tables décisionnelles au format CSV dans le dossier `dashboard/export/`.
+
+Ces fichiers constituent la source commune des deux solutions de visualisation : Power BI et Streamlit.
+
+## 8. Indicateurs clés de performance
+
+Les indicateurs sont calculés à partir de la table de faits exportée.
+
+| Indicateur | Résultat |
+|---|---:|
+| Nombre total d'hospitalisations | 101 766 |
+| Nombre de patients distincts | 71 518 |
+| Hospitalisations éligibles | 99 343 |
+| Réadmissions précoces éligibles | 11 314 |
+| Taux de réadmission précoce | 11,39 % |
+| Durée moyenne d'hospitalisation | 4,40 jours |
+
+### Calcul du taux de réadmission
+
+```text
+Taux de réadmission précoce =
+(Nombre de réadmissions précoces éligibles /
+ Nombre total d'hospitalisations éligibles) × 100
+```
+
+Le taux brut de réadmission est de 11,16 %, tandis que le taux calculé sur les hospitalisations éligibles est de 11,39 %.
+
+Cette différence s'explique par l'exclusion des hospitalisations non éligibles à une réadmission.
+
+## 9. Tableau de bord Power BI
+
+Le tableau de bord Power BI constitue la solution principale de restitution décisionnelle du projet.
+
+Les huit tables CSV sont importées dans Power BI Desktop et organisées selon le modèle en étoile.
+
+### 9.1. Indicateurs
+
+Trois indicateurs principaux sont présentés :
+
+- Nombre total d'hospitalisations.
+- Taux de réadmission précoce.
+- Durée moyenne d'hospitalisation.
+
+### 9.2. Visualisations
+
+Le tableau de bord permet d'analyser le taux de réadmission selon :
+
+- Le groupe d'âge.
+- Le groupe de diagnostic.
+- La spécialité médicale.
+
+### 9.3. Interactivité
+
+Deux segments de filtrage permettent d'explorer les résultats :
+
+- Sexe.
+- Groupe d'âge.
+
+Les indicateurs et les graphiques évoluent selon les sélections effectuées.
+
+Le fichier Power BI est disponible dans le dépôt :
+
+[Dashboard_Readmissions_Diabete.pbix](Dashboard_Readmissions_Diabete.pbix)
+
+Les résultats de référence ont été calculés en Python à partir des CSV exportés. La concordance des valeurs affichées par les mesures DAX reste à confirmer dans Power BI Desktop.
+
+## 10. Bonus : Application web Streamlit
+
+Une application web interactive a été développée avec Streamlit afin de compléter la restitution proposée par Power BI.
+
+Cette application exploite directement les mêmes tables décisionnelles exportées par le pipeline ELT.
+
+![Dashboard Streamlit](docs/captures_streamlit/dashboard_principal.webp)
+
+### 10.1. Fonctionnalités
+
+- Affichage dynamique des KPI.
+- Filtrage par sexe et groupe d'âge.
+- Filtrage par diagnostic.
+- Filtrage par type d'admission.
+- Filtrage selon le traitement par insuline.
+- Visualisations interactives avec Plotly.
+- Analyse du parcours de soins.
+- Comparaison des indicateurs globaux et filtrés.
+- Exportation des résultats agrégés au format CSV.
+
+### 10.2. Organisation du code
+
+| Fichier | Rôle |
+|---|---|
+| app.py | Interface utilisateur et visualisations |
+| data_utils.py | Chargement des données, jointures, filtres et calcul des KPI |
+| requirements.txt | Dépendances Python |
+| README.md | Documentation de l'application |
+
+### 10.3. Validation des indicateurs
+
+![Validation des KPI](docs/captures_streamlit/validation_kpi.webp)
+
+L'application a été exécutée localement. Les résultats obtenus sans filtre correspondent aux indicateurs calculés lors de l'analyse exploratoire.
+
+### 10.4. Exemple de filtrage
+
+![Filtrage par sexe](docs/captures_streamlit/filtre_sexe.webp)
+
+Le filtre `Female` permet d'obtenir les résultats suivants :
+
+| Indicateur | Global | Female |
+|---|---:|---:|
+| Hospitalisations | 101 766 | 54 708 |
+| Taux de réadmission | 11,39 % | 11,46 % |
+| Durée moyenne | 4,40 jours | 4,48 jours |
+| Patients distincts | 71 518 | 38 026 |
+
+Ce test confirme le fonctionnement dynamique des indicateurs selon le filtre sélectionné.
+
+## 11. Installation et exécution
+
+### 11.1. Prérequis
+
+- Python 3
+- DuckDB
+- dbt-duckdb
+- Jupyter Notebook
+- Power BI Desktop
+- Streamlit
+
+### 11.2. Installation des dépendances
+
+Depuis la racine du projet :
 
 ```bash
-# 1. Installer les dépendances
-pip install duckdb dbt-duckdb
+python -m pip install duckdb dbt-duckdb pandas numpy matplotlib seaborn jupyter
+```
 
-# 2. Placer diabetic_data.csv dans le dossier data/
+### 11.3. Exécution du pipeline
 
-# 3. Charger les données brutes
+Télécharger le fichier `diabetic_data.csv` depuis UCI Machine Learning Repository et le placer dans le dossier `data/`.
+
+Exécuter les commandes suivantes :
+
+```bash
 python load_raw.py
 
-# 4. Transformer et tester avec dbt
 cd dbt_readmissions
-dbt run
-dbt test
+
+dbt run --profiles-dir .
+
+dbt test --profiles-dir .
+
 cd ..
 
-# 5. Exporter les tables pour Power BI
 python export_for_powerbi.py
 ```
 
-Ouvrir ensuite le fichier `.pbix` dans `dashboard/` (ou importer les CSV de `dashboard/export/`).
+Le fichier `profiles.yml` configure la connexion à l'entrepôt DuckDB `../warehouse.duckdb`.
 
-## 8. Qualité des données et tests
+Les huit tables sont exportées dans `dashboard/export/`.
 
-Tests dbt (`dbt test`) : unicité et absence de valeur nulle sur `encounter_id`, valeurs acceptées pour `readmis_30j` (0 ou 1), intégrité référentielle entre la table de faits et chaque dimension.
+### 11.4. Exécution du notebook
 
-## 9. Tableau de bord et KPI
+```bash
+jupyter notebook notebooks/analyse_exploratoire.ipynb
+```
 
-| KPI | Définition |
+### 11.5. Exécution de Power BI
+
+Ouvrir le fichier :
+
+```text
+Dashboard_Readmissions_Diabete.pbix
+```
+
+Pour actualiser les données sur un autre ordinateur, adapter les chemins des sources CSV dans Power Query au dossier local `dashboard/export/`.
+
+### 11.6. Exécution de Streamlit
+
+Installer les dépendances :
+
+```bash
+python -m pip install -r dashboard_streamlit/requirements.txt
+```
+
+Lancer l'application :
+
+```bash
+python -m streamlit run dashboard_streamlit/app.py
+```
+
+L'application est accessible localement à l'adresse :
+
+http://localhost:8501
+
+## 12. Répartition des tâches
+
+| Membre | Contribution |
 |---|---|
-| Taux de réadmission < 30 jours | hospitalisations réadmises à moins de 30 jours / hospitalisations éligibles |
-| Durée moyenne de séjour | moyenne de `time_in_hospital` |
-| Nombre d'hospitalisations | comptage des hospitalisations |
+| Emna Turki | Étude de l'existant, analyse exploratoire Python, qualité des données, validation des KPI et développement du bonus Streamlit |
+| Sara | Architecture de la solution, modélisation dimensionnelle et documentation des schémas |
+| Lamis | Pipeline ELT, chargement DuckDB, transformations SQL, modèles dbt, tests et exportation CSV |
+| Houwayda | Tableau de bord Power BI, mesures DAX, visualisations et filtres interactifs |
 
-**Analyses :** taux de réadmission par tranche d'âge, par groupe de diagnostic, par spécialité ; filtres par sexe et tranche d'âge.
+## 13. Limites et perspectives
 
-![Dashboard](dashboard/capture_dashboard.png)
+Le jeu de données utilisé couvre la période 1999–2008 et ne contient pas de dates individuelles permettant une analyse temporelle classique.
 
-**Principaux constats :** [À compléter avec les résultats observés]
+La présence de valeurs manquantes et les différences entre les profils hospitaliers limitent la généralisation des résultats.
 
-## 10. Répartition du travail
+Les analyses réalisées sont descriptives et ne permettent pas d'établir des relations de causalité.
 
-| Membre | Mission |
-|---|---|
-| [Nom 1] | Étude de l'existant, qualité des données, définition et vérification des KPI |
-| [Nom 2] | Modélisation dimensionnelle, schémas, slides |
-| [Nom 3] | Pipeline (Python, DuckDB, dbt), tests, dépôt GitHub |
-| [Nom 4] | Tableau de bord Power BI |
+Les perspectives d'évolution comprennent :
 
-## 11. Limites et perspectives
+- L'automatisation de l'orchestration du pipeline.
+- L'intégration de nouvelles sources de données.
+- Le déploiement dans un entrepôt de données cloud.
+- L'étude de modèles prédictifs de réadmission.
+- Le déploiement en ligne de l'application Streamlit.
 
-- Pas de dimension temps (le jeu de données ne contient pas de dates).
-- Données américaines de 1999 à 2008 : à interpréter avec prudence.
-- Perspectives : orchestration avec Apache Airflow, ingestion avec dlt, déploiement dans un entrepôt cloud (BigQuery, Snowflake), modèle prédictif du risque de réadmission.
+Ces perspectives ne sont pas implémentées dans la version actuelle.
+
+## 14. Conclusion
+
+Ce projet met en œuvre une chaîne complète de Business Intelligence, depuis l'analyse des données brutes jusqu'à leur restitution dans des tableaux de bord interactifs.
+
+L'association de Python, DuckDB et dbt permet de structurer et de transformer les données hospitalières en un modèle décisionnel exploitable.
+
+Power BI et Streamlit offrent deux solutions complémentaires de visualisation et d'exploration des indicateurs.
+
+Le projet illustre ainsi l'apport de la Business Intelligence dans l'analyse des réadmissions hospitalières et l'aide à la décision.
