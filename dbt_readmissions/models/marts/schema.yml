@@ -40,3 +40,8 @@ models:
           - relationships:
               to: ref('dim_lab')
               field: lab_key
+      - name: medical_specialty
+        tests:
+          - relationships:
+              to: ref('dim_specialty')
+              field: medical_specialty
