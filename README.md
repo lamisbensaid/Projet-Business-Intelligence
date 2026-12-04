@@ -184,6 +184,8 @@ Power BI et Streamlit constituent deux interfaces complémentaires reposant sur 
 
 Le tableau de bord Power BI s'appuie sur le modèle en étoile et des mesures DAX. Il présente trois indicateurs principaux (nombre d'hospitalisations, taux de réadmission précoce et durée moyenne de séjour), ainsi que des graphiques d'analyse par groupe d'âge, groupe de diagnostic et spécialité médicale. Les segments par sexe et groupe d'âge permettent de filtrer les résultats.
 
+![Dashboard Power BI](docs/powerbi_dashboard.png)
+
 **Fichier :** [Dashboard_Readmissions_Diabete.pbix](Dashboard_Readmissions_Diabete.pbix).
 
 ### 7.2. Application web décisionnelle avec Streamlit
