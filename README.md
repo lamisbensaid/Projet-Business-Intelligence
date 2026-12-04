@@ -220,7 +220,6 @@ L'exécution locale de Streamlit a permis de retrouver les indicateurs de réfé
 ```text
 Projet-Business-Intelligence/
 ├── README.md
-├── README_section5.md
 ├── .gitignore
 ├── architecture.png
 ├── schema_etoile.png
