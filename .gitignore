@@ -3,3 +3,4 @@ warehouse.duckdb
 dbt_readmissions/target/
 dbt_readmissions/logs/
 __pycache__/
+dbt_readmissions/.user.yml
